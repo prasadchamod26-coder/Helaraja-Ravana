@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100d08"><title>හෙලරජ රාවනා</title>
+<style>
+:root{color-scheme:dark;--gold:#e7bd69;--panel:rgba(16,13,8,.88)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d16;color:#fff;font-family:system-ui,"Noto Sans Sinhala",sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand,.stats,.story,.controls,.hint{background:var(--panel);border:1px solid #b88a3b88;backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 8px 30px #0006}.brand{padding:9px 14px}.brand strong{display:block;color:var(--gold);font-size:clamp(17px,3vw,24px)}.brand small{color:#d9c89f}.stats{padding:9px 12px;font-size:13px;line-height:1.8}.bar{height:6px;width:110px;background:#453b2a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a52b1c,#f1b44e)}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{padding:8px 12px;color:#e7d6ad;font-size:12px;max-width:48%}.controls{pointer-events:auto;padding:10px;display:flex;gap:8px;align-items:end}.controls button,.story button,.overlay button{border:1px solid #d6a64e;background:#2b2113;color:#ffe2a0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px}.controls button:active,.story button:active{background:#75501c}.story{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);width:min(680px,92vw);padding:16px;pointer-events:auto;border-color:#e7bd69}.story h2{margin:0 0 7px;color:var(--gold);font-size:18px}.story p{margin:0 0 12px;line-height:1.7;font-size:15px}.story .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#48351cbb,#070910f2);padding:20px;z-index:5}.card{width:min(540px,94vw);text-align:center;padding:26px 22px;border:1px solid #d6a64e;border-radius:20px;background:#100e0bee;box-shadow:0 20px 80px #000b}.card h1{font-size:clamp(30px,8vw,48px);color:var(--gold);margin:0}.card p{line-height:1.8;color:#e6d9bb}.card button{font-size:17px;padding:13px 30px}.hidden{display:none!important}
+@media(max-width:600px){#hud{padding:8px}.stats{font-size:11px}.bar{width:78px}.hint{font-size:10px}.controls{gap:5px;padding:7px}.controls button{padding:10px;font-size:12px}.story{bottom:15%;padding:12px}.story p{font-size:13px}.bottom{align-items:end}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top"><div class="brand"><strong>හෙලරජ රාවනා</strong><small>ස්වර්ණ ලංකාවේ උරුමය</small></div><div class="stats">ජීව ශක්තිය <div class="bar"><i></i></div>අදියර 01 · රාජධානිය</div></div>
+ <div class="bottom"><div class="hint" id="hint">ඇවිදීමට W A S D හෝ ඊතල භාවිතා කරන්න</div><div class="controls"><button id="up">ඉදිරියට</button><button id="left">◀</button><button id="right">▶</button><button id="down">පසුපසට</button><button id="sound">ශබ්දය 🔊</button></div></div>
+</div>
+<div id="story" class="story hidden"><h2 id="speaker">කථකයා</h2><p id="line"></p><div class="actions"><button id="voice">දෙබස අසන්න 🔊</button><button id="next">ඊළඟට ▶</button></div></div>
+<div id="welcome" class="overlay"><div class="card"><h1>හෙලරජ රාවනා</h1><p>ස්වර්ණ ලංකාවේ පුරාවෘත්තමය ලෝකයට ඔබව සාදරයෙන් පිළිගනිමු.<br>මෙය ජනප්‍රවාද සහ කල්පිතය ඇසුරින් නිර්මාණය වන වික්‍රමාන්විත ක්‍රීඩාවකි.</p><button id="start">ක්‍රීඩාව ආරම්භ කරන්න</button><p style="font-size:12px">පරිගණකය: W A S D / ඊතල · දුරකථනය: තිරයේ පාලක</p></div></div>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c4);scene.fog=new THREE.Fog(0x9bb4c4,35,115);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x51402a,2));
+const sun=new THREE.DirectionalLight(0xffe0a0,3);sun.position.set(-25,35,18);sun.castShadow=true;scene.add(sun);
+const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x526c3b));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color,.72,.12));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.5,7),mat(0x5a351b));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15-i*.12,9,7),mat(i===1?0x285333:0x376b3d));crown.position.set(x+(i-1)*.45,2.8+i*.42,z);crown.scale.set(1.1,.75,1);crown.castShadow=true;scene.add(crown)}}
+for(let i=0;i<48;i++){let a=i/48*Math.PI*2,r=24+(i%4)*4;tree(Math.cos(a)*r,Math.sin(a)*r)}
+// Palace courtyard and golden Lankan palace
+box(0,.55,-17,27,1.1,18,0x9b8056);box(0,3,-26,22,5,1.5,0x9c7135);box(-10,2,-20,1.5,4,12,0x9c7135);box(10,2,-20,1.5,4,12,0x9c7135);
+for(let x=-8;x<=8;x+=4){const col=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,5,12),mat(0xe4bd70,.35,.55));col.position.set(x,3,-18);col.castShadow=true;scene.add(col);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.85,.7,.45,12),mat(0xf3d68b,.3,.6));cap.position.set(x,5.7,-18);scene.add(cap)}
+const roof=new THREE.Mesh(new THREE.ConeGeometry(12,5,4),mat(0x9d3e1e,.45,.2));roof.position.set(0,7,-26);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
+for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.ConeGeometry(13+i*2,16+i*2,7),mat(0x425b49));hill.position.set(-42+i*14,5,-65-(i%3)*9);scene.add(hill)}
+// Ravana stylized playable avatar
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0x9b5837),cloth=mat(0x8d241b),gold=mat(0xe6b84f,.3,.75),hair=mat(0x171318);
+function sphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+const torso=new THREE.Mesh(new THREE.CylinderGeometry(.58,.78,1.6,12),cloth);torso.position.y=1.9;torso.castShadow=true;player.add(torso);
+sphere(player,0,2.55,0,.7,.32,.43,gold);
+const head=sphere(player,0,3.12,0,.43,.5,.4,skin);sphere(player,0,3.48,-.04,.48,.22,.43,hair);
+const crown=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,8),gold);crown.position.set(0,3.95,0);player.add(crown);
+for(const x of [-.72,.72]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,1.15,10),skin);arm.position.set(x,2,.0);arm.rotation.z=x*.45;player.add(arm);sphere(player,x,1.45,0,.23,.25,.23,skin);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.9,10),cloth);leg.position.set(x*.45,.65,0);player.add(leg)}
+const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,1.25,.16),gold);sword.position.set(.92,1.95,-.05);sword.rotation.z=-.3;player.add(sword);player.position.set(0,0,5);
+camera.position.set(0,5,12);
+let yaw=0;const keys={};let soundOn=true,started=false;
+const lines=[
+['කථකයා','කාලයේ මීදුම අතරින් ස්වර්ණ ලංකාව දිස්වෙයි. කඳු, වනාන්තර සහ රන්වන් මාලිගා මැද නව යුගයක ආරම්භය සනිටුහන් වෙයි.'],
+['රාවණා','මේ භූමිය මගේ ජනතාවගේ උරුමයයි. එය දැනුමෙන්, ශක්තියෙන් සහ ප්‍රඥාවෙන් රැකගැනීම මගේ වගකීමයි.'],
+['මන්දෝදරී','මහරජතුමනි, බලය පමණක් රාජ්‍යයක් රැකගන්නේ නැහැ. ජනතාවගේ විශ්වාසයත් ඔබ සමඟ තිබිය යුතුයි.'],
+['රාවණා','ඔබේ වචන මට මතකයි, මන්දෝදරී. අදින් පටන් අපේ ගමනේ සෑම තීරණයක්ම ලංකාවේ අනාගතය තීරණය කරාවි.']
+];let lineIndex=0;
+const story=document.querySelector('#story');
+function showLine(){if(lineIndex>=lines.length){story.classList.add('hidden');return}document.querySelector('#speaker').textContent=lines[lineIndex][0];document.querySelector('#line').textContent=lines[lineIndex][1];story.classList.remove('hidden');speak()}
+function speak(){if(!soundOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lines[lineIndex][1]);u.lang='si-LK';u.rate=.88;u.pitch=.92;speechSynthesis.speak(u)}
+document.querySelector('#next').onclick=()=>{lineIndex++;showLine()};document.querySelector('#voice').onclick=speak;
+let audioCtx=null;function tone(f,d,type='sine',vol=.04){if(!soundOn)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+document.querySelector('#sound').onclick=()=>{soundOn=!soundOn;document.querySelector('#sound').textContent=soundOn?'ශබ්දය 🔊':'ශබ්දය 🔇';if(!soundOn&&'speechSynthesis'in window)speechSynthesis.cancel();else tone(520,.3)};
+document.querySelector('#start').onclick=()=>{document.querySelector('#welcome').classList.add('hidden');started=true;audioCtx=new AudioContext();tone(440,.25);setTimeout(()=>tone(660,.4),220);showLine()};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const touch={};for(const [id,k] of [['up','w'],['down','s'],['left','a'],['right','d']]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>touch[k]=false)}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=(keys.w||keys.arrowup||touch.w?1:0)-(keys.s||keys.arrowdown||touch.s?1:0);let r=(keys.d||keys.arrowright||touch.d?1:0)-(keys.a||keys.arrowleft||touch.a?1:0);if(f||r){const v=new THREE.Vector3(r,0,-f).normalize().multiplyScalar(7*dt);player.position.add(v);yaw=Math.atan2(v.x,-v.z);player.rotation.y=yaw; if(Math.random()<.025)tone(115,.06,'triangle',.018)}player.position.x=THREE.MathUtils.clamp(player.position.x,-42,42);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,28)}
+const target=new THREE.Vector3(player.position.x,player.position.y+2.8,player.position.z);const desired=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,player.position.y+5,player.position.z+Math.cos(yaw)*8);camera.position.lerp(desired,.08);camera.lookAt(target);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
