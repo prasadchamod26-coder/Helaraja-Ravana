@@ -58,17 +58,27 @@ const viewSword=new THREE.Group();camera.add(viewSword);const blade=new THREE.Me
 let yaw=0;const keys={};let soundOn=true,started=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if('speechSynthesis'in window)speechSynthesis.cancel()}});
 const lines=[
 ['කථකයා','පුරාණ ජනප්‍රවාදවලින් කියැවෙන ස්වර්ණ ලංකාවේ, රජ මාලිගය අද අමුතු නිහඬතාවකින් පිරී ඇත. නව ජීවිතයක පැමිණීම බලාපොරොත්තුවෙන් සියල්ලෝම බලා සිටිති.'],
-['කථකයා','විශ්‍රවස් නම් ඍෂිවරයාටත් කෛකේසී නම් කුමරියටත් දරුවෙකු උපත ලබන්නට නියමිතය. මේ දරුවාගේ අනාගතය ගැන බොහෝ අනාවැකි පැතිර යයි.'],
-['කෛකේසී','විශ්‍රවස්තුමනි, අපේ දරුවාට බලය පමණක් නොව හොඳ සිතක් සහ නිවැරදි මඟ තෝරාගැනීමේ නුවණත් ලැබේවා.'],
+['කථකයා','වෛශ්‍රවමුණි නම් ඍෂිවරයාටත් කෛකේසී නම් කුමරියටත් දරුවෙකු උපත ලබන්නට නියමිතය. මේ දරුවාගේ අනාගතය ගැන බොහෝ අනාවැකි පැතිර යයි.'],
+['කෛකේසී','වෛශ්‍රවමුණිතුමනි, අපේ දරුවාට බලය පමණක් නොව හොඳ සිතක් සහ නිවැරදි මඟ තෝරාගැනීමේ නුවණත් ලැබේවා.'],
 ['විශ්‍රවස්','කෛකේසී, ඔහුගේ ගමන ඔහුගේ තීරණවලින් හැඩගැසේවි. අප කළ යුත්තේ ඔහුට දැනුමත් කරුණාවත් උගන්වීමයි.'],
 ['කථකයා','එසේ රාවණා උපත ලබයි. මේ උපතෙන් ඇරඹෙන්නේ බලය ගැන පමණක් නොව, දැනුම, පවුල, අභියෝග සහ තෝරාගැනීම් ගැනද කතාවකි.'],
-['කථකයා','වසර කිහිපයක් ගතවෙයි. කුඩා රාවණා දැන් කුතුහලයෙන් පිරුණු දරුවෙකි. ඔහුගේ සහෝදරයන් වන කුම්භකර්ණ සහ විභීෂණත්, නැගණිය ශූර්පණඛාත් ඔහුගේ ලෝකයේ කොටසක් වෙති.'],
+['කථකයා','වසර කිහිපයක් ගතවෙයි. කුඩා රාවණා දැන් කුතුහලයෙන් පිරුණු දරුවෙකි. ඔහුගේ සහෝදරයන් වන කුම්භකර්ණ සහ විභීෂණත්, නැගණිය සුපර්නකා කුමරියත් ඔහුගේ ලෝකයේ කොටසක් වෙති.'],
 ['රාවණා','මට මේ මාලිගාවෙන් පිටත ලෝකය දැකගන්න ඕනෑ. මට ඉගෙනගන්නත්, අලුත් දේ සොයාගන්නත් ඕනෑ.'],
 ['කෛකේසී','එහෙනම් පුතේ, අදින් පටන් නුඹේ ඉගෙනීමේ ගමන ඇරඹේවා. ශක්තියට පෙර ප්‍රඥාව හඳුනාගන්න.']
 ];let lineIndex=0;
 const story=document.querySelector('#story');
 function showLine(){if(lineIndex>=lines.length){story.classList.add('hidden');return}document.querySelector('#speaker').textContent=lines[lineIndex][0];document.querySelector('#line').textContent=lines[lineIndex][1];story.classList.remove('hidden');speak()}
-function speak(){if(!soundOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lines[lineIndex][1]);u.lang='si-LK';u.rate=.88;u.pitch=.92;speechSynthesis.speak(u)}
+// චරිත අනුව හඬේ ස්වභාවය වෙන් කිරීම. සැබෑ වෙනස් හඬ සඳහා පසුව පටිගත කළ හඬ ගොනු එක් කළ යුතුය.
+const voiceProfiles={
+ 'කථකයා':{rate:.78,pitch:.62,volume:1},
+ 'කෛකේසී':{rate:.9,pitch:1.22,volume:1},
+ 'වෛශ්‍රවමුණි':{rate:.72,pitch:.72,volume:1},
+ 'රාවණා':{rate:.86,pitch:.98,volume:1}
+};
+let sinhalaVoice=null;
+function loadSinhalaVoice(){if(!('speechSynthesis'in window))return;const voices=speechSynthesis.getVoices();sinhalaVoice=voices.find(v=>/^si([-_]|$)/i.test(v.lang))||null}
+if('speechSynthesis'in window){loadSinhalaVoice();speechSynthesis.onvoiceschanged=loadSinhalaVoice}
+function speak(){if(!soundOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const speaker=lines[lineIndex][0];const profile=voiceProfiles[speaker]||voiceProfiles['කථකයා'];const u=new SpeechSynthesisUtterance(lines[lineIndex][1]);u.lang='si-LK';if(sinhalaVoice)u.voice=sinhalaVoice;u.rate=profile.rate;u.pitch=profile.pitch;u.volume=profile.volume;speechSynthesis.speak(u)}
 document.querySelector('#next').onclick=()=>{lineIndex++;showLine()};document.querySelector('#voice').onclick=speak;
 let audioCtx=null;function tone(f,d,type='sine',vol=.04){if(!soundOn)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 document.querySelector('#sound').onclick=()=>{soundOn=!soundOn;document.querySelector('#sound').textContent=soundOn?'ශබ්දය 🔊':'ශබ්දය 🔇';if(!soundOn&&'speechSynthesis'in window)speechSynthesis.cancel();else tone(520,.3)};
