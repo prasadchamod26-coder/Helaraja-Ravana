@@ -9,6 +9,7 @@
 - දුරකථන තිරයේ දිශා බොත්තම්
 - සිංහල කතාව සහ මූලික තිර පාලක
 - WebGL 2.0 සඳහා GL Compatibility renderer
+- GitHub Actions මඟින් ස්වයංක්‍රීය Web export පරීක්ෂාව
 
 ## සීමාව
 
@@ -16,4 +17,4 @@
 
 ## ධාවනය
 
-Godot 4.6 Stable හි web-game/project.godot විවෘත කර scenes/main.tscn ධාවනය කරන්න. වෙබ් අපනයනය සඳහා Godot 4.6 export templates අවශ්‍ය වේ.
+Godot 4.6 Stable හි web-game/project.godot විවෘත කර scenes/main.tscn ධාවනය කරන්න. වෙබ් අපනයනය සඳහා Godot 4.6 export templates අවශ්‍ය වේ. GitHub Actions පරීක්ෂාවෙන් නිපදවන වෙබ් ගොනුව පරීක්ෂා කිරීම සඳහා artifact එකක් ලෙස තබා ගනී; එය තවම ප්‍රධාන වෙබ් අඩවියට නිකුත් නොකරයි.
