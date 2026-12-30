@@ -39,6 +39,33 @@ box(0,-.2,-10,24,.4,24,0x76583a);box(0,4,-22,24,8,1,0x6f4428);box(-12,4,-10,1,8,
 for(let x=-9;x<=9;x+=6){const p=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,7,12),mat(0xc89b52,.38,.35));p.position.set(x,3.5,-13);p.castShadow=true;scene.add(p)}
 box(0,1.0,-7,5,.35,3,0x9b7545);box(0,1.35,-7,4.5,.35,2.5,0xe1c28a);
 const cradle= new THREE.Mesh(new THREE.BoxGeometry(2.4,1.1,1.4),mat(0x9c672e,.45,.2));cradle.position.set(-3,.7,-5);scene.add(cradle);
+
+// අභ්‍යන්තර ශාලාවට අමතර රාජකීය සැරසිලි
+for(let z=-18;z<=-4;z+=4){
+  for(const x of [-10.8,10.8]){
+    const panel=box(x,3.1,z,.18,3.6,.18,0xb88943);
+    box(x,4.95,z,.65,.22,.65,0xe0b85d);
+    box(x,1.35,z,.72,.22,.72,0xe0b85d);
+  }
+}
+for(let x=-8;x<=8;x+=4){
+  box(x,6.7,-12,2.8,.18,.35,0x9a6b35);
+  const lamp=new THREE.PointLight(0xffb85e,.8,13);lamp.position.set(x,5.4,-11.5);scene.add(lamp);
+  const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.42,.28,.18,12),mat(0xc99543,.35,.5));bowl.position.set(x,.18,-3);scene.add(bowl);
+  const glow=new THREE.PointLight(0xff9b37,.45,6);glow.position.set(x,.8,-3);scene.add(glow);
+}
+// රන් කැටයම් සහිත මැද පියගැට පෙළ
+for(let i=0;i<5;i++){
+  const step=box(0,.12+i*.18,-18+i*.8,7,.24,1.05,0x9a7042);
+  box(0,.25+i*.18,-18+i*.8,6.8,.035,.9,0xe1bd72);
+}
+// බිත්තිවල කැටයම් පුවරු
+for(const side of [-1,1])for(let z=-18;z<=-6;z+=3){
+  box(side*11.35,3.8,z,.08,2.2,1.6,0x9a713e);
+  box(side*11.28,3.8,z,.08,1.85,1.25,0x51351f);
+  box(side*11.2,3.8,z,.06,1.55,.95,0x7e542d);
+}
+
 for(let i=0;i<10;i++){const flame=new THREE.PointLight(0xffb45c,.55,9);flame.position.set(-10+i*2.2,4.7,-12);scene.add(flame)}
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2;tree(Math.cos(a)*25,Math.sin(a)*25)}
 // මාලිගයේ පිටතට යන දොරටුව
@@ -47,6 +74,31 @@ box(0,3,-22,5,6,.8,0x3d261b);box(0,1.4,-21.5,2.2,2.8,.25,0x2a1b13);
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0x9b5837),cloth=mat(0x8d241b),gold=mat(0xe6b84f,.3,.75),hair=mat(0x171318);
 function sphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+
+// දෘශ්‍යමාන චරිත ආකෘති: කෛකේසී සහ වෛශ්‍රවමුණි
+function makePerson({x,z,robe,skinTone=0x9b5837,hairTone=0x171318,ornament=0xd8ad55,headwear=false,beard=false}){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const robeMat=mat(robe,.72,.08),skinMat=mat(skinTone),hairMat=mat(hairTone),ornMat=mat(ornament,.32,.55);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.72,1.75,10),robeMat);body.position.y=1.15;body.castShadow=true;g.add(body);
+ sphere(g,0,2.22,0,.38,.43,.34,skinMat);
+ sphere(g,0,2.55,-.04,.4,.22,.38,hairMat);
+ sphere(g,-.39,2.18,0,.12,.2,.12,skinMat);sphere(g,.39,2.18,0,.12,.2,.12,skinMat);
+ for(const ex of [-.14,.14])sphere(g,ex,2.25,.31,.045,.045,.025,mat(0x21150f));
+ for(const sx of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.95,8),skinMat);
+  arm.position.set(sx*.53,1.45,0);arm.rotation.z=-sx*.18;g.add(arm);
+  sphere(g,sx*.55,.96,.04,.14,.15,.14,skinMat);
+  const bangle=new THREE.Mesh(new THREE.TorusGeometry(.15,.035,6,12),ornMat);bangle.position.set(sx*.55,1.13,0);bangle.rotation.x=Math.PI/2;g.add(bangle);
+ }
+ if(headwear){const crown=new THREE.Mesh(new THREE.ConeGeometry(.34,.58,8),ornMat);crown.position.y=2.95;g.add(crown);sphere(g,0,2.68,.02,.39,.09,.39,ornMat)}
+ else {sphere(g,0,2.77,-.03,.42,.12,.4,hairMat)}
+ if(beard){const beardMesh=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,7),hairMat);beardMesh.position.set(0,1.93,.28);beardMesh.rotation.x=-.18;g.add(beardMesh)}
+ const sash=new THREE.Mesh(new THREE.BoxGeometry(.12,1.55,.08),ornMat);sash.position.set(.12,1.2,.39);sash.rotation.z=-.22;g.add(sash);
+ return g;
+}
+const kaikesi=makePerson({x:-4.5,z:-9,robe:0x8e2635,ornament:0xe6bd65,headwear:true});
+const vaishrava=makePerson({x:4.5,z:-10,robe:0x8a633d,skinTone:0x98613f,hairTone:0x514337,ornament:0xc7a46b,beard:true});
+
 const torso=new THREE.Mesh(new THREE.CylinderGeometry(.58,.78,1.6,12),cloth);torso.position.y=1.9;torso.castShadow=true;player.add(torso);
 sphere(player,0,2.55,0,.7,.32,.43,gold);
 const head=sphere(player,0,3.12,0,.43,.5,.4,skin);sphere(player,0,3.48,-.04,.48,.22,.43,hair);
@@ -60,7 +112,7 @@ const lines=[
 ['කථකයා','පුරාණ ජනප්‍රවාදවලින් කියැවෙන ස්වර්ණ ලංකාවේ, රජ මාලිගය අද අමුතු නිහඬතාවකින් පිරී ඇත. නව ජීවිතයක පැමිණීම බලාපොරොත්තුවෙන් සියල්ලෝම බලා සිටිති.'],
 ['කථකයා','වෛශ්‍රවමුණි නම් ඍෂිවරයාටත් කෛකේසී නම් කුමරියටත් දරුවෙකු උපත ලබන්නට නියමිතය. මේ දරුවාගේ අනාගතය ගැන බොහෝ අනාවැකි පැතිර යයි.'],
 ['කෛකේසී','වෛශ්‍රවමුණිතුමනි, අපේ දරුවාට බලය පමණක් නොව හොඳ සිතක් සහ නිවැරදි මඟ තෝරාගැනීමේ නුවණත් ලැබේවා.'],
-['විශ්‍රවස්','කෛකේසී, ඔහුගේ ගමන ඔහුගේ තීරණවලින් හැඩගැසේවි. අප කළ යුත්තේ ඔහුට දැනුමත් කරුණාවත් උගන්වීමයි.'],
+['වෛශ්‍රවමුණි','කෛකේසී, ඔහුගේ ගමන ඔහුගේ තීරණවලින් හැඩගැසේවි. අප කළ යුත්තේ ඔහුට දැනුමත් කරුණාවත් උගන්වීමයි.'],
 ['කථකයා','එසේ රාවණා උපත ලබයි. මේ උපතෙන් ඇරඹෙන්නේ බලය ගැන පමණක් නොව, දැනුම, පවුල, අභියෝග සහ තෝරාගැනීම් ගැනද කතාවකි.'],
 ['කථකයා','වසර කිහිපයක් ගතවෙයි. කුඩා රාවණා දැන් කුතුහලයෙන් පිරුණු දරුවෙකි. ඔහුගේ සහෝදරයන් වන කුම්භකර්ණ සහ විභීෂණත්, නැගණිය සුපර්නකා කුමරියත් ඔහුගේ ලෝකයේ කොටසක් වෙති.'],
 ['රාවණා','මට මේ මාලිගාවෙන් පිටත ලෝකය දැකගන්න ඕනෑ. මට ඉගෙනගන්නත්, අලුත් දේ සොයාගන්නත් ඕනෑ.'],
