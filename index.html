@@ -49,7 +49,7 @@ const head=sphere(player,0,3.12,0,.43,.5,.4,skin);sphere(player,0,3.48,-.04,.48,
 const crown=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,8),gold);crown.position.set(0,3.95,0);player.add(crown);
 for(const x of [-.72,.72]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,1.15,10),skin);arm.position.set(x,2,.0);arm.rotation.z=x*.45;player.add(arm);sphere(player,x,1.45,0,.23,.25,.23,skin);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.9,10),cloth);leg.position.set(x*.45,.65,0);player.add(leg)}
 const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,1.25,.16),gold);sword.position.set(.92,1.95,-.05);sword.rotation.z=-.3;player.add(sword);player.position.set(0,0,5);
-camera.position.set(0,1.72,0.08);player.add(camera);\nconst viewSword=new THREE.Group();camera.add(viewSword);const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.9,.12),gold);blade.position.set(.42,-.42,-.72);blade.rotation.z=-.22;viewSword.add(blade);const grip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.22,8),mat(0x4a2615));grip.position.set(.42,-.92,-.72);viewSword.add(grip);
+camera.position.set(0,1.72,0.08);player.add(camera);\nconst viewSword=new THREE.Group();camera.add(viewSword);const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.9,.12),gold);blade.position.set(.42,-.42,-.72);blade.rotation.z=-.22;viewSword.add(blade);const grip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.22,8),mat(0x4a2615));grip.position.set(.42,-.92,-.72);viewSword.add(grip);for(const child of player.children){if(child!==camera)child.visible=false;}
 let yaw=0;const keys={};let soundOn=true,started=false;
 const lines=[
 ['කථකයා','කාලයේ මීදුම අතරින් ස්වර්ණ ලංකාව දිස්වෙයි. කඳු, වනාන්තර සහ රන්වන් මාලිගා මැද නව යුගයක ආරම්භය සනිටුහන් වෙයි.'],
@@ -68,7 +68,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','Arr
 const touch={};for(const [id,k] of [['up','w'],['down','s'],['left','a'],['right','d']]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>touch[k]=false)}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=(keys.w||keys.arrowup||touch.w?1:0)-(keys.s||keys.arrowdown||touch.s?1:0);let r=(keys.d||keys.arrowright||touch.d?1:0)-(keys.a||keys.arrowleft||touch.a?1:0);if(f||r){const v=new THREE.Vector3(r,0,-f).normalize().multiplyScalar(7*dt);player.position.add(v);yaw=Math.atan2(v.x,-v.z);player.rotation.y=yaw; if(Math.random()<.025)tone(115,.06,'triangle',.018)}player.position.x=THREE.MathUtils.clamp(player.position.x,-42,42);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,28)}
-camera.rotation.set(0,yaw,0);renderer.render(scene,camera)}
+renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
