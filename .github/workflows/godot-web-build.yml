@@ -44,7 +44,7 @@ jobs:
       - name: Export browser build
         run: |
           mkdir -p web-game/build
-          godot --headless --path web-game --export-release "Web" web-game/build/index.html
+          godot --headless --path web-game --export-release "Web"
 
       - name: Upload browser build for review
         uses: actions/upload-artifact@v4
