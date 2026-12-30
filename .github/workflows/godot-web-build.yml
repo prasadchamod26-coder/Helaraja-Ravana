@@ -1,0 +1,55 @@
+name: Build HELARAJA RAVANA Web Preview
+
+on:
+  push:
+    branches:
+      - web-godot-foundation
+    paths:
+      - 'web-game/**'
+      - '.github/workflows/godot-web-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helaraja-godot-web-preview
+  cancel-in-progress: false
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.6
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          unzip -q godot.zip -d godot-bin
+          sudo install -m 0755 godot-bin/Godot_v4.6-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Install Godot Web export templates
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.6.stable"
+          curl -L --fail --retry 3 -o templates.tpz https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_export_templates.tpz
+          unzip -q templates.tpz -d templates
+          cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.6.stable/"
+
+      - name: Import project resources
+        run: godot --headless --editor --path web-game --import
+
+      - name: Export browser build
+        run: |
+          mkdir -p web-game/build
+          godot --headless --path web-game --export-release "Web" web-game/build/index.html
+
+      - name: Upload browser build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: helaraja-ravana-web-preview
+          path: web-game/build/
+          if-no-files-found: error
+          retention-days: 14
