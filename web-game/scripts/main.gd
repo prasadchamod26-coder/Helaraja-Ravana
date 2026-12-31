@@ -7,6 +7,8 @@ var story_title: Label
 var story_text: Label
 var next_button: Button
 var touch_pad: Control
+var cinematic_camera: Camera3D
+var birth_light: OmniLight3D
 var story_step := -1
 var story_lines := [
 	"පුරාණ ලංකාවේ, මහා කඳු වැටියකින් වට වූ රන්වන් රාජධානියක...",
@@ -147,7 +149,7 @@ func _build_world() -> void:
 		_box(self, "තොටිල්ලේ කෙළවර", Vector3(2.45, 0.62, 0.16), Vector3(0, 1.48, -0.65 + side * 0.58), gold)
 	_sphere(self, "දේවීය උපත් ආලෝකය", 0.42, Vector3(0, 1.78, -0.65), _material(Color(1.0, 0.74, 0.28), 0.2, 0.1), Vector3(1.0, 0.7, 1.0))
 
-	var birth_light := OmniLight3D.new()
+	birth_light = OmniLight3D.new()
 	birth_light.position = Vector3(0, 2.0, -0.65)
 	birth_light.light_color = Color(1.0, 0.54, 0.2)
 	birth_light.light_energy = 3.2
@@ -177,6 +179,15 @@ func _build_world() -> void:
 		_cylinder(self, "දොරටුවේ ආරක්ෂක පාදම", 0.8, 0.55, Vector3(side * 3.5, 0.25, 8.0), stone_light)
 		_sphere(self, "සිංහ ආරක්ෂක රූපය", 0.72, Vector3(side * 3.5, 1.25, 8.0), gold, Vector3(0.9, 1.35, 0.8))
 		_sphere(self, "ආරක්ෂක හිස", 0.42, Vector3(side * 3.5, 2.15, 8.0), gold_light, Vector3(1.0, 0.9, 0.8))
+
+	# Separate camera for the birth scene before player control begins.
+	cinematic_camera = Camera3D.new()
+	cinematic_camera.name = "උපත් සිනමා කැමරාව"
+	cinematic_camera.position = Vector3(0, 8.5, 18.0)
+	cinematic_camera.fov = 62.0
+	add_child(cinematic_camera)
+	cinematic_camera.look_at(Vector3(0, 1.2, -0.65), Vector3.UP)
+	cinematic_camera.current = true
 
 func _create_player() -> void:
 	player = PlayerScript.new()
@@ -316,10 +327,7 @@ func _on_story_button() -> void:
 		next_button.text = "ඊළඟට"
 	else:
 		story_panel.visible = false
-		player.set_physics_process(true)
-		player.set_process_unhandled_input(true)
-		touch_pad.visible = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_play_birth_cinematic()
 
 
 func _layout_interface(root: Control) -> void:
@@ -347,3 +355,26 @@ func _layout_interface(root: Control) -> void:
 		touch_pad.offset_top = -174.0
 		touch_pad.offset_right = 184.0
 		touch_pad.offset_bottom = -10.0
+
+func _play_birth_cinematic() -> void:
+	if cinematic_camera == null or birth_light == null:
+		_finish_birth_cinematic()
+		return
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(cinematic_camera, "position", Vector3(0.0, 3.1, 5.8), 3.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(cinematic_camera, "rotation", Vector3(deg_to_rad(-12.0), 0.0, 0.0), 3.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(cinematic_camera, "fov", 43.0, 3.2)
+	tween.tween_property(birth_light, "light_energy", 5.0, 2.4)
+	tween.chain().tween_interval(0.8)
+	tween.tween_callback(_finish_birth_cinematic)
+
+func _finish_birth_cinematic() -> void:
+	if player and player.camera:
+		player.camera.current = true
+	if player:
+		player.set_physics_process(true)
+		player.set_process_unhandled_input(true)
+	if touch_pad:
+		touch_pad.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
