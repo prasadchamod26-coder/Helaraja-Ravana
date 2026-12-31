@@ -196,6 +196,9 @@ func _create_player() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	add_child(player)
+	# The player camera is created in _ready(), so select the cinematic camera after it.
+	if cinematic_camera:
+		cinematic_camera.current = true
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
