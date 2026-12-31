@@ -86,6 +86,29 @@ func _sphere(parent: Node3D, name: String, radius: float, pos: Vector3, mat: Mat
 	parent.add_child(item)
 	return item
 
+func _add_box_collision(parent: Node3D, node_name: String, size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider.shape = shape
+	body.add_child(collider)
+	parent.add_child(body)
+
+func _add_cylinder_collision(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	var collider := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	collider.shape = shape
+	body.add_child(collider)
+	parent.add_child(body)
+
 func _build_world() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
@@ -121,7 +144,9 @@ func _build_world() -> void:
 	var floor_mat := _material(Color(0.17, 0.14, 0.12), 0.9)
 
 	_box(self, "පැරණි ගල් භූමිය", Vector3(34, 0.8, 34), Vector3(0, -0.55, 0), floor_mat)
+	_add_box_collision(self, "භූමියේ ගැටුම් හැඩය", Vector3(34, 0.8, 34), Vector3(0, -0.55, 0))
 	_cylinder(self, "චාරිත්‍ර වේදිකාව", 8.2, 0.55, Vector3(0, -0.08, 0), stone_light)
+	_add_cylinder_collision(self, "චාරිත්‍ර වේදිකාවේ ගැටුම් හැඩය", 8.2, 0.55, Vector3(0, -0.08, 0))
 	_cylinder(self, "රන් වටකුරු කැටයම", 7.75, 0.08, Vector3(0, 0.24, 0), gold)
 
 	for i in range(8):
@@ -131,6 +156,7 @@ func _build_world() -> void:
 		_cylinder(self, "කැටයම් කුළුණු පාදම", 0.82, 0.42, Vector3(x, 0.48, z), stone_light)
 		_cylinder(self, "කුළුණු රන් පටිය", 0.66, 0.13, Vector3(x, 0.78, z), gold)
 		_cylinder(self, "ගල් කුළුණ", 0.52, 4.4, Vector3(x, 3.02, z), stone)
+		_add_cylinder_collision(self, "කුළුණේ ගැටුම් හැඩය", 0.52, 4.4, Vector3(x, 3.02, z))
 		for band in range(5):
 			_cylinder(self, "කුළුණු කැටයම් වළල්ල", 0.57, 0.09, Vector3(x, 1.35 + float(band) * 0.72, z), stone_light)
 		_cylinder(self, "කුළුණු මුදුන", 0.88, 0.38, Vector3(x, 5.32, z), gold)
