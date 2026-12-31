@@ -29,9 +29,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		look_enabled = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and look_enabled:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera.rotate_x(-event.relative.y * mouse_sensitivity)
-		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-78), deg_to_rad(78))
+		_apply_look(event.relative)
+	elif event is InputEventScreenDrag:
+		_apply_look(event.relative)
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -50,3 +50,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
 	move_and_slide()
+
+
+func _apply_look(relative: Vector2) -> void:
+	rotate_y(-relative.x * mouse_sensitivity)
+	camera.rotate_x(-relative.y * mouse_sensitivity)
+	camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-78), deg_to_rad(78))

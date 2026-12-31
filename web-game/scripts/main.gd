@@ -194,6 +194,7 @@ func _build_interface() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	root.resized.connect(_layout_interface.bind(root))
 
 	var top := Label.new()
 	top.text = "හෙළරජ රාවණා     •     අදියර  01  /  රාජධානිය"
@@ -258,6 +259,7 @@ func _build_interface() -> void:
 
 	touch_pad = _make_touch_controls(root)
 	touch_pad.visible = false
+	_layout_interface(root)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -318,3 +320,30 @@ func _on_story_button() -> void:
 		player.set_process_unhandled_input(true)
 		touch_pad.visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _layout_interface(root: Control) -> void:
+	var viewport_size := root.size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var panel_width := minf(660.0, viewport_size.x - 28.0)
+	var panel_height := minf(290.0, viewport_size.y - 120.0)
+	story_panel.offset_left = -panel_width * 0.5
+	story_panel.offset_right = panel_width * 0.5
+	story_panel.offset_top = -panel_height * 0.5
+	story_panel.offset_bottom = panel_height * 0.5
+	var top_label := root.get_child(0) as Label
+	if top_label:
+		top_label.position = Vector2(14.0, 12.0)
+		top_label.size = Vector2(maxf(120.0, viewport_size.x - 28.0), 30.0)
+		top_label.add_theme_font_size_override("font_size", 15 if viewport_size.x < 600.0 else 18)
+	var hint := root.get_child(root.get_child_count() - 2) as Label
+	if hint:
+		hint.offset_left = -minf(310.0, viewport_size.x * 0.46)
+		hint.offset_right = minf(310.0, viewport_size.x * 0.46)
+		hint.add_theme_font_size_override("font_size", 10 if viewport_size.x < 600.0 else 13)
+	if touch_pad:
+		touch_pad.offset_left = 12.0
+		touch_pad.offset_top = -174.0
+		touch_pad.offset_right = 184.0
+		touch_pad.offset_bottom = -10.0
