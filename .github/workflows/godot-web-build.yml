@@ -40,6 +40,11 @@ jobs:
           unzip -q templates.tpz -d templates
           cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.6.stable/"
 
+      - name: Install Sinhala font
+        run: |
+          mkdir -p web-game/fonts
+          curl -L --fail --retry 3 -o web-game/fonts/NotoSansSinhala-Regular.ttf https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansSinhala/NotoSansSinhala-Regular.ttf
+
       - name: Import project resources
         run: godot --headless --editor --path web-game --import
 
