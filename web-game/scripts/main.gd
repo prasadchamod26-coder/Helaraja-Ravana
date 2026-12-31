@@ -123,7 +123,7 @@ func _build_world() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.38, 0.34)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 1.05
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env_node.environment = env
 	add_child(env_node)
@@ -131,7 +131,7 @@ func _build_world() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-38, -28, 0)
 	moon.light_color = Color(0.62, 0.72, 1.0)
-	moon.light_energy = 0.72
+	moon.light_energy = 1.45
 	moon.shadow_enabled = true
 	add_child(moon)
 
@@ -209,10 +209,10 @@ func _build_world() -> void:
 	# Separate camera for the birth scene before player control begins.
 	cinematic_camera = Camera3D.new()
 	cinematic_camera.name = "උපත් සිනමා කැමරාව"
-	cinematic_camera.position = Vector3(0, 8.5, 18.0)
+	cinematic_camera.position = Vector3(0, 10.0, 20.0)
 	cinematic_camera.fov = 62.0
 	add_child(cinematic_camera)
-	cinematic_camera.look_at(Vector3(0, 1.2, -0.65), Vector3.UP)
+	cinematic_camera.look_at(Vector3(0, 2.0, -0.65), Vector3.UP)
 	cinematic_camera.current = true
 
 func _create_player() -> void:
@@ -233,6 +233,11 @@ func _build_interface() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ui_theme := Theme.new()
+	var sinhala_font := load("res://fonts/NotoSansSinhala-Regular.ttf") as Font
+	if sinhala_font:
+		ui_theme.default_font = sinhala_font
+	root.theme = ui_theme
 	layer.add_child(root)
 	root.resized.connect(_layout_interface.bind(root))
 
