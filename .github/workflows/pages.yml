@@ -14,20 +14,48 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.6-stable
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install Godot 4.6 and Web export templates
+        run: |
+          curl -L --fail --retry 3 -o /tmp/godot.zip "$GODOT_RELEASE/Godot_v4.6-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          sudo install -m 0755 /tmp/godot-bin/Godot_v4.6-stable_linux.x86_64 /usr/local/bin/godot
+          curl -L --fail --retry 3 -o /tmp/templates.tpz "$GODOT_RELEASE/Godot_v4.6-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.6.stable"
+          unzip -qj /tmp/templates.tpz 'templates/web_*' 'templates/version.txt' -d "$HOME/.local/share/godot/export_templates/4.6.stable"
+
+      - name: Import project resources
+        run: godot --headless --editor --path web-game --import
+
+      - name: Run smoke test
+        timeout-minutes: 5
+        run: godot --headless --path web-game --fixed-fps 60 --script res://tests/smoke_test.gd
+
+      - name: Export browser build
+        run: |
+          mkdir -p web-game/build
+          godot --headless --path web-game --export-release "Web"
+          test -f web-game/build/index.html
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: web-game/build/
+
   deploy:
     environment:
       name: github-pages

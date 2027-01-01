@@ -6,6 +6,9 @@ config/name="හෙළරජ රාවණා"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
+[audio]
+general/text_to_speech=true
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
@@ -15,9 +18,6 @@ environment/defaults/default_clear_color=Color(0.025, 0.035, 0.055, 1)
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/size/window_width_override=1280
-window/size/window_height_override=720
-window/stretch/mode="canvas_items"
 
 [input]
 move_forward={

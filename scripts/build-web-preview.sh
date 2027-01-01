@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p /tmp/godot-bin "$HOME/.local/share/godot/export_templates/4.6.stable" web-game/fonts
-curl -L --fail --retry 3 -o web-game/fonts/NotoSansSinhala-Regular.ttf https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansSinhala/NotoSansSinhala-Regular.ttf
+mkdir -p /tmp/godot-bin "$HOME/.local/share/godot/export_templates/4.6.stable"
 curl -L --fail --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
 unzip -oq /tmp/godot.zip -d /tmp/godot-bin
 chmod +x /tmp/godot-bin/Godot_v4.6-stable_linux.x86_64
